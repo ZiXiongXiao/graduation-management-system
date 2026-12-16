@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: syv5-mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_HOST_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  mongo-init:
+    image: mongo:7
+    container_name: syv5-mongo-init
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - ./.env.docker
+    environment:
+      MONGO_FORCE_RESTORE: ${MONGO_FORCE_RESTORE:-0}
+    volumes:
+      - ./mongo-seed:/seed:ro
+      - ./mongo-init/restore.sh:/restore.sh:ro
+    entrypoint: ["/bin/sh", "/restore.sh"]
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker-deploy/Dockerfile
+    container_name: syv5-app
+    restart: unless-stopped
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./.env.docker
+    environment:
+      PORT_RETRY_COUNT: "1"
+    ports:
+      - "${PORT:-6019}:${PORT:-6019}"
+
+volumes:
+  mongo_data:

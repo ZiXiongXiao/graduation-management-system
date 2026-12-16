@@ -1,0 +1,41 @@
+{
+  "name": "front-back-app-19",
+  "version": "0.1.0",
+  "private": true,
+  "description": "微专业结业数据：MongoDB 后端 + 后续 React 前端（本地）",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "dev:web": "npm run dev --prefix web",
+    "dev:full": "concurrently -n api,web -c blue,green \"npm run dev\" \"npm run dev:web\"",
+    "start": "tsx server/index.ts",
+    "build": "tsc -p tsconfig.json --noEmit",
+    "build:web": "npm run build --prefix web",
+    "build:all": "npm run build:web && npm run build",
+    "import:test": "tsx scripts/import-test-data.ts",
+    "docker:dump": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docker-dump-db.ps1",
+    "docker:up": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docker-up.ps1",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f app"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,4 @@
+# 在项目根目录一条命令：docker compose up -d --build
+# 详见 docker-deploy/README.md
+include:
+  - path: docker-deploy/docker-compose.yml
